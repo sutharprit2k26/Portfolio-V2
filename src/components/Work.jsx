@@ -62,8 +62,8 @@ function RagFeature({ reduced }) {
       for (const p of L.parts) {
         if (!still) { p.u += p.sp * mult; if (p.u > 1) p.u -= 1; }
         const x = p.u * w, y = h / 2 + Math.sin(p.u * 14 + p.off) * 5, lit = p.u <= prog + 0.001;
-        ctx.fillStyle = lit ? '#F2B544' : 'rgba(245,239,230,0.3)';
-        ctx.shadowColor = 'rgba(227,155,27,0.8)'; ctx.shadowBlur = lit ? 8 : 0;
+        ctx.fillStyle = lit ? '#9DAAFF' : 'rgba(237,235,230,0.3)';
+        ctx.shadowColor = 'rgba(157,170,255,0.8)'; ctx.shadowBlur = lit ? 8 : 0;
         ctx.beginPath(); ctx.arc(x, y, lit ? 2.6 : 2, 0, 7); ctx.fill();
       }
       ctx.shadowBlur = 0;
@@ -119,7 +119,8 @@ function RagFeature({ reduced }) {
 export default function Work({ reduced }) {
   return (
     <section id="work" className="container section work">
-      <h2 className="section-title">Selected work</h2>
+      <p className="label">[ SELECTED WORK ]</p>
+      <h2 className="section-title">Things I've built</h2>
       <RagFeature reduced={reduced} />
       <ul className="rows">
         {projects.map((p) => (

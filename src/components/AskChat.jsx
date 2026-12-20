@@ -33,8 +33,9 @@ export default function AskChat({ reduced }) {
   const cur = q === null ? null : qa[q];
 
   return (
-    <section aria-label="Ask about my work" className="container ask">
+    <section id="ask" aria-label="Ask about my work" className="container ask">
       <div className="ask-intro">
+        <p className="label">[ ASK ]</p>
         <h2 className="section-title">Ask about my work</h2>
         <p className="muted lead">A small chat that answers from this page, the way a RAG app answers from its documents, sources included.</p>
       </div>

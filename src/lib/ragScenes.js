@@ -5,8 +5,8 @@ export function drawRagScene(S, ctx, R, t, scene, k, still) {
   const cx = R.x + R.w / 2, cy = R.y + R.h / 2, TAU = Math.PI * 2;
   const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const ease = (v) => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
-  const cream = (a) => 'rgba(245,230,207,' + a.toFixed(3) + ')';
-  const gold = (a) => 'rgba(242,181,68,' + a.toFixed(3) + ')';
+  const cream = (a) => 'rgba(226,230,245,' + a.toFixed(3) + ')';
+  const gold = (a) => 'rgba(157,170,255,' + a.toFixed(3) + ')';
   const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
   const T = still ? 4000 : t;
 
@@ -114,7 +114,7 @@ export function drawRagScene(S, ctx, R, t, scene, k, still) {
       const ph = ((T / 1400) + r / 3) % 1;
       ctx.strokeStyle = gold((1 - ph) * 0.6 * show); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(Q.x, Q.y, 8 + ph * 120, 0, TAU); ctx.stroke();
     }
-    ctx.fillStyle = '#FFF4DC'; ctx.shadowColor = gold(1); ctx.shadowBlur = 22; ctx.beginPath(); ctx.arc(Q.x, Q.y, 7, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#EEF0FF'; ctx.shadowColor = gold(1); ctx.shadowBlur = 22; ctx.beginPath(); ctx.arc(Q.x, Q.y, 7, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
     ctx.font = '600 12px Geist, system-ui, sans-serif'; ctx.fillStyle = cream(0.9 * show); ctx.fillText('query', Q.x + 12, Q.y - 12);
     return;
   }

@@ -22,14 +22,14 @@ export default function SkillsMap({ reduced }) {
       px: 28 + (p.x / 100) * (w - 200) + (still ? 0 : Math.sin(t / 1500 + i) * 3),
       py: 30 + (p.y / 100) * (h - 60) + (still ? 0 : Math.cos(t / 1800 + i * 1.3) * 3),
     }));
-    ctx.fillStyle = 'rgba(43,33,24,0.07)';
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
     for (let x = 11; x < w; x += 22) for (let y = 11; y < h; y += 22) ctx.fillRect(x, y, 1.2, 1.2);
     for (const k of Object.keys(COLORS)) {
       const mine = ps.filter((p) => p.group === k);
       const cx = mine.reduce((a, p) => a + p.px, 0) / mine.length, cy = mine.reduce((a, p) => a + p.py, 0) / mine.length;
       const c = COLORS[k], on = g === 'all' || g === k;
       const gr = ctx.createRadialGradient(cx + 40, cy, 0, cx + 40, cy, 200);
-      gr.addColorStop(0, `rgba(${c.join(',')},${on ? 0.16 : 0.04})`);
+      gr.addColorStop(0, `rgba(${c.join(',')},${on ? 0.12 : 0.03})`);
       gr.addColorStop(1, `rgba(${c.join(',')},0)`);
       ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
     }
@@ -39,7 +39,7 @@ export default function SkillsMap({ reduced }) {
     if (q) {
       near = ps.filter((p) => p.on).map((p) => ({ p, d: Math.hypot(p.px - q.x, p.py - q.y) })).sort((a, b) => a.d - b.d).slice(0, 5);
       near.forEach((nb, k) => {
-        ctx.strokeStyle = `rgba(227,155,27,${0.95 - k * 0.15})`; ctx.lineWidth = 2 - k * 0.25;
+        ctx.strokeStyle = `rgba(157,170,255,${0.95 - k * 0.15})`; ctx.lineWidth = 2 - k * 0.25;
         ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(nb.p.px, nb.p.py); ctx.stroke();
       });
     }
@@ -50,13 +50,13 @@ export default function SkillsMap({ reduced }) {
       ctx.fillStyle = `rgba(${c.join(',')},${p.on ? 1 : 0.15})`;
       ctx.beginPath(); ctx.arc(p.px, p.py, hit ? 7 : 5, 0, 7); ctx.fill();
       ctx.font = `${hit ? '600 14px' : '500 13px'} Geist, system-ui, sans-serif`;
-      ctx.fillStyle = `rgba(43,33,24,${p.on ? (hit ? 1 : 0.8) : 0.2})`;
+      ctx.fillStyle = `rgba(237,235,230,${p.on ? (hit ? 1 : 0.8) : 0.2})`;
       ctx.fillText(p.name, p.px + 13, p.py + 4.5);
     }
     if (q) {
       const r = 12 + (still ? 0 : (Math.sin(t / 300) + 1) * 3);
-      ctx.strokeStyle = 'rgba(43,33,24,0.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke();
-      ctx.fillStyle = '#2B2118'; ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(237,235,230,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#EDEBE6'; ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill();
       ctx.font = '600 12px Geist, system-ui, sans-serif';
       ctx.fillText(query.current ? 'Your query' : 'Query', q.x + 18, q.y - 12);
     }
@@ -72,8 +72,9 @@ export default function SkillsMap({ reduced }) {
     <section id="skills" className="container section skills">
       <div className="skills-head">
         <div>
-          <h2 className="section-title">Skills</h2>
-          <p className="muted">Laid out like an embedding map: tools I use together sit close together.</p>
+          <p className="label">[ SKILLS ]</p>
+          <h2 className="section-title">An embedding map of my tools</h2>
+          <p className="muted">Tools I use together sit close together. Your cursor is the search query.</p>
         </div>
         <div className="filters" role="group" aria-label="Filter skills">
           {skillGroups.map((g) => (

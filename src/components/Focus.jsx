@@ -1,4 +1,4 @@
-import { focus } from '../data.js';
+import { focus, tools } from '../data.js';
 
 const icons = {
   chat: (<><path d="M4 5h16v11H8l-4 4z" /><path d="M8 9h8M8 12h5" /></>),
@@ -8,11 +8,14 @@ const icons = {
 
 export default function Focus() {
   return (
-    <section aria-label="What I work on" className="band">
+    <section id="focus" aria-label="What I work on" className="focus">
+      <div className="container tool-row">
+        {tools.map((t) => <span key={t} className="glass tool">{t}</span>)}
+      </div>
       <div className="container focus-grid">
-        {focus.map((f, i) => (
-          <div key={f.title}>
-            <svg className="draw-icon" style={{ animationDelay: `${0.6 + i * 0.15}s` }} width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2B2118" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {focus.map((f) => (
+          <div key={f.title} className="glass focus-card">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9DAAFF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {icons[f.icon]}
             </svg>
             <h2>{f.title}</h2>

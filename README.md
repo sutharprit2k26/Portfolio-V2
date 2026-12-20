@@ -1,6 +1,6 @@
-# Pritesh Kumar — portfolio
+# Pritesh Kumar, portfolio (v2: Midnight)
 
-Personal site built with React and Vite.
+Personal site built with React and Vite. This branch is the dark Midnight design: light rays, glass cards, and a scroll story of ~4,200 glowing beads (`src/lib/story.js`) that morph from the avatar into a helix, sphere, curtain, dust and terrain as you scroll.
 
 ## Run it
 

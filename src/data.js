@@ -5,7 +5,10 @@ export const links = {
   github: 'https://github.com/sutharprit2k26',
   linkedin: 'https://www.linkedin.com/in/pritesh-kumar-881567182/',
   cvDownload: 'https://drive.usercontent.google.com/u/0/uc?id=1hKtUC_hsNHajKOKXMtJQqXoZbs1UQYeE&export=download',
+  cvView: 'https://drive.google.com/file/d/1hKtUC_hsNHajKOKXMtJQqXoZbs1UQYeE/view?usp=sharing',
 };
+
+export const tools = ['LangChain', 'LlamaIndex', 'OpenAI', 'HuggingFace', 'FastAPI', 'Redis'];
 
 export const focus = [
   { icon: 'chat', title: 'LLM apps and RAG', text: 'Chatbots and question answering grounded in your own documents, built with LangChain, LlamaIndex and OpenAI.' },
@@ -53,11 +56,13 @@ export const projects = [
 
 export const experience = [
   {
+    year: '2022',
     dates: 'Jun 2022 to present',
     role: 'Software Engineer, Metacube Software',
-    text: 'Python and AI development: fine-tuning pre-trained models, text completion and chatbots, semantic and TF-IDF search, and the RAG application above.',
+    text: 'Python and AI development: fine-tuning pre-trained models, text completion and chatbots, semantic and TF-IDF search, and the RAG application above, served with FastAPI and demoed in Gradio.',
   },
   {
+    year: '2021',
     dates: 'Oct 2021 to Jun 2022',
     role: 'Software Engineer Trainee, Metacube Software',
     text: 'Integration work for a US financial firm: REST APIs and data pipelines in MuleSoft, and Airflow DAGs to automate ingestion runs.',
@@ -75,8 +80,8 @@ export const skills = [
 ].map(([name, x, y, group]) => ({ name, x, y, group }));
 
 export const skillGroups = [
-  { id: 'all', label: 'All', color: '#2B2118' },
-  { id: 'ai', label: 'AI and search', color: '#E39B1B', rgb: [227, 155, 27] },
-  { id: 'be', label: 'Backend and data', color: '#8A4B1F', rgb: [138, 75, 31] },
-  { id: 'tl', label: 'Interfaces and tools', color: '#5F7A3E', rgb: [95, 122, 62] },
+  { id: 'all', label: 'All', color: '#EDEBE6' },
+  { id: 'ai', label: 'AI and search', color: '#9DAAFF', rgb: [157, 170, 255] },
+  { id: 'be', label: 'Backend and data', color: '#C9A7FF', rgb: [201, 167, 255] },
+  { id: 'tl', label: 'Interfaces and tools', color: '#7FD4E0', rgb: [127, 212, 224] },
 ];
