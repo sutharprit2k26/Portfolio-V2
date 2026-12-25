@@ -12,6 +12,7 @@ function RagFeature({ reduced }) {
   const sceneRef = useRef(null);
   const screenRef = useRef(null);
   const pipeRef = useRef(null);
+  const boxRef = useRef(null);
   const live = useRef({ step: -1, running: false, parts: null, scenes: {}, cur: undefined, prev: -1, t: 0, prevT: 0 });
   live.current.step = step;
   live.current.running = running;
@@ -69,7 +70,7 @@ function RagFeature({ reduced }) {
       ctx.shadowBlur = 0;
     }
   }, []);
-  useAnimationLoop(draw, reduced);
+  useAnimationLoop(draw, reduced, boxRef);
   useEffect(() => { if (reduced) draw(performance.now(), true); }, [step, reduced, draw]);
 
   const shown = step < 0
@@ -77,7 +78,7 @@ function RagFeature({ reduced }) {
     : pipeline[step];
 
   return (
-    <article className="rag">
+    <article ref={boxRef} className="rag">
       <canvas ref={sceneRef} className="rag-canvas" aria-hidden="true" />
       <div className="rag-inner">
         <div className="rag-top">
@@ -106,7 +107,7 @@ function RagFeature({ reduced }) {
               <button key={p.label} type="button" onClick={() => pick(i)} aria-pressed={i === step}
                 className={`pipe-step${i <= step ? ' on' : ''}${i === step ? ' now' : ''}${i === step && running ? ' pulsing' : ''}`}>
                 <span className="pipe-dot">{i + 1}</span>
-                <span className="pipe-label">{p.label}</span>
+                <span className="pipe-label"><span className="pipe-long">{p.label}</span><span className="pipe-short" aria-hidden="true">{p.short || p.label}</span></span>
               </button>
             ))}
           </div>

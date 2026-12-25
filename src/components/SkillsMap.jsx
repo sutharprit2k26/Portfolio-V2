@@ -17,11 +17,31 @@ export default function SkillsMap({ reduced }) {
     if (!cv || !cv.clientWidth) return;
     const { ctx, w, h } = fitCanvas(cv);
     const g = groupRef.current;
-    const ps = skills.map((p, i) => ({
-      ...p, on: g === 'all' || g === p.group,
-      px: 28 + (p.x / 100) * (w - 200) + (still ? 0 : Math.sin(t / 1500 + i) * 3),
-      py: 30 + (p.y / 100) * (h - 60) + (still ? 0 : Math.cos(t / 1800 + i * 1.3) * 3),
-    }));
+    // On narrow screens the map turns on its side (taller than wide) so every label fits without scrolling.
+    const narrow = w < 600, labelW = narrow ? 140 : 200;
+    const ps = skills.map((p, i) => {
+      const u = narrow ? p.y : p.x, v = narrow ? p.x : p.y;
+      return {
+        ...p, on: g === 'all' || g === p.group,
+        px: (narrow ? 16 : 28) + (u / 100) * (w - labelW) + (still ? 0 : Math.sin(t / 1500 + i) * 3),
+        py: 30 + (v / 100) * (h - 60) + (still ? 0 : Math.cos(t / 1800 + i * 1.3) * 3),
+      };
+    });
+    if (narrow) {
+      // Push apart labels that would overlap: a few passes of moving the lower one down a little.
+      ctx.font = '500 12px Geist, system-ui, sans-serif';
+      for (const p of ps) p.lw = ctx.measureText(p.name).width + 18;
+      for (let pass = 0; pass < 6; pass++) {
+        ps.sort((a, b) => a.py - b.py);
+        for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+          const a = ps[i], b = ps[j], dy = b.py - a.py;
+          if (dy >= 17) break;
+          const overlapX = a.px < b.px ? a.px + a.lw > b.px : b.px + b.lw > a.px;
+          if (overlapX) { const push = (17 - dy) / 2; a.py -= push; b.py += push; }
+        }
+      }
+      for (const p of ps) p.py = Math.max(14, Math.min(h - 14, p.py));
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     for (let x = 11; x < w; x += 22) for (let y = 11; y < h; y += 22) ctx.fillRect(x, y, 1.2, 1.2);
     for (const k of Object.keys(COLORS)) {
@@ -49,7 +69,7 @@ export default function SkillsMap({ reduced }) {
       if (hit) { ctx.fillStyle = `rgba(${c.join(',')},0.22)`; ctx.beginPath(); ctx.arc(p.px, p.py, 13, 0, 7); ctx.fill(); }
       ctx.fillStyle = `rgba(${c.join(',')},${p.on ? 1 : 0.15})`;
       ctx.beginPath(); ctx.arc(p.px, p.py, hit ? 7 : 5, 0, 7); ctx.fill();
-      ctx.font = `${hit ? '600 14px' : '500 13px'} Geist, system-ui, sans-serif`;
+      ctx.font = `${hit ? '600' : '500'} ${narrow ? 12 : hit ? 14 : 13}px Geist, system-ui, sans-serif`;
       ctx.fillStyle = `rgba(237,235,230,${p.on ? (hit ? 1 : 0.8) : 0.2})`;
       ctx.fillText(p.name, p.px + 13, p.py + 4.5);
     }
@@ -58,11 +78,12 @@ export default function SkillsMap({ reduced }) {
       ctx.strokeStyle = 'rgba(237,235,230,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke();
       ctx.fillStyle = '#EDEBE6'; ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill();
       ctx.font = '600 12px Geist, system-ui, sans-serif';
-      ctx.fillText(query.current ? 'Your query' : 'Query', q.x + 18, q.y - 12);
+      const ql = query.current ? 'Your query' : 'Query', qw = ctx.measureText(ql).width;
+      ctx.fillText(ql, q.x + 18 + qw > w - 8 ? q.x - 18 - qw : q.x + 18, q.y - 12);
     }
   }, []);
 
-  useAnimationLoop(draw, reduced);
+  useAnimationLoop(draw, reduced, cvRef);
   useEffect(() => { if (reduced) draw(performance.now(), true); }, [group, reduced, draw]);
 
   const move = (e) => { query.current = localPoint(e, cvRef.current); if (reduced) draw(performance.now(), true); };

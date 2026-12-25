@@ -3,7 +3,7 @@
 import { AVATAR_COLS, AVATAR_GRID, AVATAR_ROWS } from './avatarParticles.js';
 
 // Shared with the hero: where the avatar sits, and how far it has dissolved on hover.
-export const storyLink = { avBox: null, avImg: null, avHint: null, hoverMix: 0 };
+export const storyLink = { avBox: null };
 
 const SECTIONS = [['top', 0], ['focus', 1], ['ask', 1], ['work', 2], ['experience', 3], ['skills', 4], ['contact', 5]];
 const N = 4200;
@@ -44,6 +44,9 @@ export function storyStage() {
     marks.push({ c: r.top + Math.min(r.height, vh) / 2, s });
   }
   if (!marks.length) return 0;
+  // On tall screens the hero's centre sits above the middle of the viewport at the top of the page,
+  // which would start the story before any scrolling. Pin the first mark so the story waits for a scroll.
+  marks[0].c = Math.max(marks[0].c + window.scrollY, mid) - window.scrollY;
   if (mid <= marks[0].c) return marks[0].s;
   for (let i = 0; i < marks.length - 1; i++) {
     const a = marks[i], b = marks[i + 1];
@@ -88,10 +91,7 @@ export function drawStory(ctx, w, h, t, still, cvRect) {
     const r = storyLink.avBox.getBoundingClientRect();
     box = { x: r.left - cvRect.left, y: r.top - cvRect.top, w: r.width, h: r.height };
   }
-  const reveal = Math.min(1, f / 0.22);
-  const show = String((1 - storyLink.hoverMix) * (1 - reveal));
-  if (storyLink.avImg) storyLink.avImg.style.opacity = show;
-  if (storyLink.avHint) storyLink.avHint.style.opacity = show;
+  // The picture itself always stays visible; the beads only appear once they leave it.
   if (f < 0.02) return;
 
   ctx.globalCompositeOperation = 'lighter';
@@ -103,8 +103,8 @@ export function drawStory(ctx, w, h, t, still, cvRect) {
     let x = A.x + (B.x - A.x) * e + Math.cos(ang) * swirl * 90 * p.r2;
     let y = A.y + (B.y - A.y) * e + Math.sin(ang) * swirl * 60 * p.r1;
     if (!still) { x += Math.sin(T * 0.0013 + i) * 1.2; y += Math.cos(T * 0.0011 + i * 1.3) * 1.2; }
-    let a = (A.a + (B.a - A.a) * e) * (sA === 0 ? 0.25 + 0.75 * reveal : 1);
-    if (sA === 0 && k < 0.22) a *= reveal;
+    let a = A.a + (B.a - A.a) * e;
+    if (sA === 0) a *= e * e; // invisible over the picture, fading in as they stream away from it
     if (p.big) { ctx.globalAlpha = a * 0.85; ctx.drawImage(sprite, x - 6, y - 6, 12, 12); }
     else { ctx.globalAlpha = 1; ctx.fillStyle = TINTS[p.tint] + a.toFixed(3) + ')'; ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); }
   }

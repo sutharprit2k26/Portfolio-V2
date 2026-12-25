@@ -5,7 +5,7 @@ import { AVATAR_COLS, AVATAR_GRID, AVATAR_ROWS } from '../lib/avatarParticles.js
 import { storyLink } from '../lib/story.js';
 
 // 3D avatar in the light rays: a wireframe panel and halo behind, glass cards beside.
-// Hovering dissolves it into particles; scrolling away hands it over to the scroll story.
+// Hovering turns it into faded dots that thread toward the pointer; scrolling away sends the story beads out from it.
 export default function Portrait({ tiltRef, reduced }) {
   const figRef = useRef(null);
   const boxRef = useRef(null);
@@ -17,9 +17,7 @@ export default function Portrait({ tiltRef, reduced }) {
 
   useEffect(() => {
     storyLink.avBox = boxRef.current;
-    storyLink.avImg = imgRef.current;
-    storyLink.avHint = hintRef.current;
-    return () => { storyLink.avBox = null; storyLink.avImg = null; storyLink.avHint = null; };
+    return () => { storyLink.avBox = null; };
   }, []);
 
   const draw = useCallback((t, still) => {
@@ -33,13 +31,14 @@ export default function Portrait({ tiltRef, reduced }) {
     if (!A.field || Math.abs(A.field.w - w) > 2) A.field = buildField(AVATAR_GRID, AVATAR_COLS, AVATAR_ROWS, w, h);
     if (A.on || A.field.mix > 0 || A.dirty) {
       const { ctx } = fitCanvas(cv);
-      const mix = stepField(A.field, ctx, A.on, A.m);
-      A.dirty = mix > 0;
-      storyLink.hoverMix = mix;
+      const show = stepField(A.field, ctx, A.on, A.m);
+      A.dirty = A.field.mix > 0;
+      if (imgRef.current) imgRef.current.style.opacity = String(1 - show);
+      if (hintRef.current) hintRef.current.style.opacity = String(1 - show);
     }
   }, [tiltRef]);
 
-  useAnimationLoop(draw, reduced);
+  useAnimationLoop(draw, reduced, boxRef);
 
   const onMove = (e) => {
     if (reduced || !cvRef.current) return;
@@ -47,7 +46,7 @@ export default function Portrait({ tiltRef, reduced }) {
     A.m = { x: pt.x * k, y: pt.y * k };
     if (A.field) A.on = A.on || hitField(A.field, A.m.x, A.m.y);
   };
-  const onLeave = () => { av.current.on = false; av.current.m = null; };
+  const onLeave = () => { av.current.on = false; };
 
   return (
     <div className="figure-stage">
@@ -61,8 +60,8 @@ export default function Portrait({ tiltRef, reduced }) {
         </div>
       </div>
       <div className="glass stat stat-a">
-        <p className="stat-label">Writing Python since</p>
-        <p className="stat-value">2021</p>
+        <p className="stat-label">Part human, part</p>
+        <p className="stat-value">AI Engineer</p>
       </div>
       <div className="glass stat stat-b">
         <p className="stat-label">Right now</p>

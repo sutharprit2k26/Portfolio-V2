@@ -40,8 +40,8 @@ export const qa = [
 ];
 
 export const pipeline = [
-  { label: 'Documents', text: 'Source files are split into short passages the model can read.' },
-  { label: 'Embeddings', text: 'Each passage becomes a vector with Sentence Transformers, so similar meanings sit close together.' },
+  { label: 'Documents', short: 'Docs', text: 'Source files are split into short passages the model can read.' },
+  { label: 'Embeddings', short: 'Embed', text: 'Each passage becomes a vector with Sentence Transformers, so similar meanings sit close together.' },
   { label: 'Retrieve', text: 'A question is matched against the vector store and TF-IDF, and the best passages come back.' },
   { label: 'LLM', text: 'The question and those passages go to the language model as context.' },
   { label: 'Answer', text: 'The model writes an answer grounded in the passages, served through FastAPI.' },

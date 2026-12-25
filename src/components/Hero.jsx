@@ -34,16 +34,16 @@ export default function Hero({ reduced }) {
         <div className="hero-text">
           <p className="tag rise"><span className="tag-dot" />[ HI, I'M PRITESH ]</p>
           <h1 className="hero-title">
-            <span><span style={{ animationDelay: '.05s' }}>AI engineer building</span></span>
-            <span><span style={{ animationDelay: '.15s' }}>RAG apps and search</span></span>
-            <span><span style={{ animationDelay: '.25s' }}>in Python.</span></span>
+            <span><span style={{ animationDelay: '.05s' }}>I build AI that</span></span>
+            <span><span style={{ animationDelay: '.15s' }}>reads the docs</span></span>
+            <span><span style={{ animationDelay: '.25s' }}>so you don’t.</span></span>
           </h1>
           <p className="hero-lede rise" style={{ animationDelay: '.4s' }}>
             Software Engineer at Metacube. I turn documents into answers: embeddings, semantic and keyword retrieval, LLMs on top, and FastAPI services to run it all.
           </p>
           <div className="actions rise" style={{ animationDelay: '.5s' }}>
             <a href={`mailto:${links.email}`} className="btn btn-primary">
-              <span className="btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
+              <svg className="btn-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
               Email me
             </a>
             <a href={links.cvView} className="btn glass btn-ghost">Read my CV</a>

@@ -31,19 +31,25 @@ export function useReducedMotion() {
   return reduced;
 }
 
-// Runs draw(t, still) every frame, or once (and on demand via the returned redraw) when motion is reduced.
-export function useAnimationLoop(draw, reduced) {
+// Runs draw(t, still) every frame, or once when motion is reduced.
+// With watchRef, the loop only runs while that element is on (or near) the screen.
+export function useAnimationLoop(draw, reduced, watchRef) {
   useEffect(() => {
-    let raf;
     if (reduced) {
       const id = setTimeout(() => draw(performance.now(), true), 50);
       return () => clearTimeout(id);
     }
+    let raf = 0, visible = true, io = null;
     const loop = (t) => {
       draw(t, false);
-      raf = requestAnimationFrame(loop);
+      raf = visible ? requestAnimationFrame(loop) : 0;
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [draw, reduced]);
+    const start = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const el = watchRef && watchRef.current;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }, { rootMargin: '150px 0px' });
+      io.observe(el);
+    } else start();
+    return () => { cancelAnimationFrame(raf); raf = 0; if (io) io.disconnect(); };
+  }, [draw, reduced, watchRef]);
 }

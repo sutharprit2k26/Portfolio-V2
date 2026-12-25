@@ -11,10 +11,42 @@ export function drawRagScene(S, ctx, R, t, scene, k, still) {
   const T = still ? 4000 : t;
 
   if (scene < 0) {
-    for (let i = 0; i < 70; i++) {
+    // Idle: the question waits in a search bar above a shelf of documents, with a slow scan across them.
+    for (let i = 0; i < 46; i++) {
       const x = R.x + rnd(i) * R.w + Math.sin(T / 2400 + i) * 8, y = R.y + rnd(i + 99) * R.h + Math.cos(T / 2900 + i * 1.7) * 6;
-      ctx.fillStyle = i % 7 === 0 ? gold(0.5) : cream(0.18); ctx.beginPath(); ctx.arc(x, y, i % 7 === 0 ? 2 : 1.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = i % 7 === 0 ? gold(0.4) : cream(0.14); ctx.beginPath(); ctx.arc(x, y, i % 7 === 0 ? 1.8 : 1.2, 0, TAU); ctx.fill();
     }
+    const small = R.w < 520, q = 'How does the RAG app answer a question?';
+    // Search bar with the question typing in, holding, then clearing, on a 9 s loop.
+    const bw = Math.min(R.w - 40, 460), bh = small ? 40 : 46, bx = cx - bw / 2, by = R.y + R.h * (small ? 0.16 : 0.18);
+    ctx.fillStyle = 'rgba(255,252,247,0.06)'; ctx.strokeStyle = gold(0.45); ctx.lineWidth = 1; rr(bx, by, bw, bh, bh / 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = gold(0.9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(bx + 22, by + bh / 2 - 1, 5.5, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx + 26, by + bh / 2 + 3); ctx.lineTo(bx + 30, by + bh / 2 + 7); ctx.stroke();
+    const loop = still ? 5000 : T % 9000, typed = Math.min(q.length, Math.floor(Math.max(0, loop - 400) / 55));
+    const fadeOut = loop > 8200 ? 1 - (loop - 8200) / 800 : 1;
+    ctx.font = '500 ' + (small ? 13 : 15) + 'px Geist, system-ui, sans-serif';
+    let text = q.slice(0, typed);
+    while (text && ctx.measureText(text).width > bw - 60) text = text.slice(1);
+    ctx.fillStyle = cream(0.92 * fadeOut); ctx.fillText(text, bx + 42, by + bh / 2 + 5);
+    if (Math.floor(T / 450) % 2 === 0) { ctx.fillStyle = gold(1); ctx.fillRect(bx + 43 + ctx.measureText(text).width, by + bh / 2 - 8, 2, 16); }
+    // Shelf of document cards; a scan line passes over them once the question is typed.
+    const n = small ? 4 : 6, gap = small ? 12 : 16, dw = Math.min(72, (R.w - 40 - gap * (n - 1)) / n), dh = dw * 1.28;
+    const sx0 = cx - (n * dw + (n - 1) * gap) / 2, sy = by + bh + (R.h - (by - R.y) - bh - dh) / 2 - 6;
+    const scanT = still ? -1 : (loop - (400 + q.length * 55)) / 2600, scanX = sx0 - 30 + scanT * (n * (dw + gap) + 60);
+    for (let i = 0; i < n; i++) {
+      const x = sx0 + i * (dw + gap), y = sy + Math.sin(T / 1700 + i * 1.3) * 4, mid = x + dw / 2;
+      const hit = scanT > 0 && scanT < 1.2 ? Math.max(0, 1 - Math.abs(scanX - mid) / 70) : 0, pick = i % 3 === 1;
+      ctx.fillStyle = 'rgba(255,252,247,' + (0.06 + hit * 0.06).toFixed(3) + ')'; ctx.strokeStyle = hit > 0.1 && pick ? gold(0.5 + hit * 0.5) : cream(0.22 + hit * 0.2); ctx.lineWidth = 1;
+      rr(x, y, dw, dh, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = gold(0.7); ctx.fillRect(x + 9, y + 10, dw * 0.38, 3.5);
+      for (let l = 0; l < 4; l++) { ctx.fillStyle = cream(0.32); ctx.fillRect(x + 9, y + 20 + l * 8, (0.5 + rnd(i * 5 + l) * 0.35) * (dw - 18), 2.5); }
+    }
+    if (scanT > 0 && scanT < 1.2) {
+      const g = ctx.createLinearGradient(scanX - 50, 0, scanX, 0); g.addColorStop(0, gold(0)); g.addColorStop(1, gold(0.22));
+      ctx.fillStyle = g; ctx.fillRect(scanX - 50, sy - 10, 50, dh + 20); ctx.fillStyle = gold(0.9); ctx.fillRect(scanX - 1, sy - 10, 2, dh + 20);
+    }
+    ctx.font = '600 12px Geist, system-ui, sans-serif'; ctx.fillStyle = gold(0.85); ctx.textAlign = 'center';
+    ctx.fillText('Press Run to answer it', cx, Math.min(R.y + R.h - 16, sy + dh + 32)); ctx.textAlign = 'left';
     return;
   }
 
